@@ -45,45 +45,6 @@
             position: relative;
         }
 
-        /* Nút đăng nhập Google ở góc trên */
-        .auth-container {
-            width: 100%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 10px;
-            font-size: 12px;
-        }
-
-        .google-btn {
-            background: #ffffff;
-            border: 1px solid #ddd;
-            border-radius: 20px;
-            padding: 6px 12px;
-            font-family: var(--font-body);
-            font-size: 12px;
-            font-weight: 600;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
-            transition: all 0.2s;
-        }
-
-        .google-btn:hover {
-            background: #f5f5f5;
-        }
-
-        .user-greeting {
-            font-weight: 600;
-            color: #555;
-            max-width: 150px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-        }
-
         .controls {
             display: flex;
             justify-content: space-between;
@@ -127,18 +88,21 @@
             text-transform: uppercase;
         }
 
+        /* Khung ảnh minh họa gấu trúc theo từng tháng */
         .illustration {
-            width: 110px;
-            height: 110px;
+            width: 145px;
+            height: 145px;
             margin: 5px 0 15px 0;
             display: flex;
             justify-content: center;
             align-items: center;
         }
 
-        .illustration svg {
+        .illustration img {
             width: 100%;
             height: 100%;
+            object-fit: contain;
+            border-radius: 16px;
         }
 
         .calendar-grid {
@@ -349,14 +313,6 @@
 <body>
 
     <div class="calendar-card">
-        <!-- Phần Đăng nhập Google -->
-        <div class="auth-container">
-            <button class="google-btn" id="google-login-btn" onclick="toggleGoogleLogin()">
-                🌐 Đăng nhập Google
-            </button>
-            <span class="user-greeting" id="user-greeting"></span>
-        </div>
-
         <div class="controls">
             <button class="nav-btn" id="prev-btn">❮</button>
             <div class="month-year-selectors">
@@ -406,92 +362,23 @@
         </div>
     </div>
 
-    <!-- Firebase SDK & Logic Đồng bộ Cloud -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-        import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-
-        const firebaseConfig = {
-          apiKey: "AIzaSyBSf4UCMdLsZMHwbC3KZ30gDeVgn5-dx2E",
-          authDomain: "linhkiniem-1234.firebaseapp.com",
-          projectId: "linhkiniem-1234",
-          storageBucket: "linhkiniem-1234.firebasestorage.app",
-          messagingSenderId: "1028016727680",
-          appId: "1:1028016727680:web:04de2d34cc7d21aa71a865"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-        const provider = new GoogleAuthProvider();
-
-        let currentUser = null;
-
-        window.toggleGoogleLogin = async function() {
-            if (!currentUser) {
-                try {
-                    await signInWithPopup(auth, provider);
-                } catch (error) {
-                    console.error("Lỗi đăng nhập:", error);
-                    alert("Đăng nhập thất bại: " + error.message);
-                }
-            } else {
-                try {
-                    await signOut(auth);
-                    alert("Đã đăng xuất tài khoản!");
-                } catch (error) {
-                    console.error("Lỗi đăng xuất:", error);
-                }
-            }
-        };
-
-        onAuthStateChanged(auth, async (user) => {
-            const loginBtn = document.getElementById("google-login-btn");
-            const greeting = document.getElementById("user-greeting");
-
-            if (user) {
-                currentUser = user;
-                loginBtn.textContent = "🚪 Đăng xuất";
-                greeting.textContent = "Hi, " + user.displayName;
-
-                // Tải dữ liệu từ Firestore Cloud về
-                try {
-                    const docRef = doc(db, "users", user.uid);
-                    const docSnap = await getDoc(docRef);
-                    if (docSnap.exists()) {
-                        memoryData = docSnap.data().memories || {};
-                        localStorage.setItem("calendar_memories_v8", JSON.stringify(memoryData));
-                        renderCalendar();
-                    }
-                } catch (e) {
-                    console.error("Lỗi tải dữ liệu đám mây:", e);
-                }
-            } else {
-                currentUser = null;
-                loginBtn.innerHTML = "🌐 Đăng nhập Google";
-                greeting.textContent = "";
-            }
-        });
-
-        window.saveToCloud = async function(data) {
-            if (currentUser) {
-                try {
-                    await setDoc(doc(db, "users", currentUser.uid), { memories: data });
-                } catch (e) {
-                    console.error("Lỗi lưu đám mây: ", e);
-                }
-            }
-        };
-    </script>
-
     <script>
         const monthNames = ["JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE", "JULY", "AUGUST", "SEPTEMBER", "OCTOBER", "NOVEMBER", "DECEMBER"];
         
-        const svgs = [
-            `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="#fbd2d7"/><circle cx="40" cy="45" r="4" fill="#333"/><circle cx="60" cy="45" r="4" fill="#333"/><path d="M 45 55 Q 50 60 55 55" stroke="#333" stroke-width="3" fill="none"/><ellipse cx="30" cy="35" rx="8" ry="15" fill="#e8a2a8"/><ellipse cx="70" cy="35" rx="8" ry="15" fill="#e8a2a8"/></svg>`,
-            `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="#e3f2fd"/><circle cx="40" cy="45" r="4" fill="#333"/><circle cx="60" cy="45" r="4" fill="#333"/><path d="M 45 55 Q 50 62 55 55" stroke="#333" stroke-width="3" fill="none"/><path d="M 35 25 Q 50 15 65 25 Q 50 30 35 25" fill="#90caf9"/></svg>`,
-            `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="35" fill="#fff9c4"/><circle cx="40" cy="45" r="4" fill="#333"/><circle cx="60" cy="45" r="4" fill="#333"/><ellipse cx="50" cy="52" rx="5" ry="3" fill="#ffb74d"/><path d="M 35 20 L 45 30 L 30 35 Z" fill="#fff176"/><path d="M 65 20 L 55 30 L 70 35 Z" fill="#fff176"/></svg>`
+        // 12 ảnh tương ứng lần lượt từ Tháng 1 (index 0) đến Tháng 12 (index 11)
+        const monthImages = [
+            "IMG_5852.jpeg", // Tháng 1
+            "IMG_5853.jpeg", // Tháng 2
+            "IMG_5854.jpeg", // Tháng 3
+            "IMG_5855.jpeg", // Tháng 4
+            "IMG_5856.jpeg", // Tháng 5
+            "IMG_5857.jpeg", // Tháng 6
+            "IMG_5858.jpeg", // Tháng 7
+            "IMG_5859.jpeg", // Tháng 8
+            "IMG_5860.jpeg", // Tháng 9
+            "IMG_5861.jpeg", // Tháng 10
+            "IMG_5862.jpeg", // Tháng 11
+            "IMG_5863.jpeg"  // Tháng 12
         ];
 
         let currentDate = new Date();
@@ -569,7 +456,8 @@
             monthSelect.value = month;
             yearSelect.value = year;
 
-            illustrationBox.innerHTML = svgs[month % svgs.length];
+            const imgSrc = monthImages[month];
+            illustrationBox.innerHTML = `<img src="${imgSrc}" alt="${monthNames[month]}">`;
 
             const oldDays = calendarGrid.querySelectorAll(".day-cell");
             oldDays.forEach(d => d.remove());
@@ -661,11 +549,8 @@
         function saveAndRender() {
             try {
                 localStorage.setItem("calendar_memories_v8", JSON.stringify(memoryData));
-                if (typeof window.saveToCloud === 'function') {
-                    window.saveToCloud(memoryData);
-                }
             } catch (e) {
-                alert("Bộ nhớ đã đầy, vui lòng chọn ảnh dung lượng nhẹ hơn!");
+                alert("Bộ nhớ trình duyệt đã đầy, vui lòng chọn ảnh dung lượng nhẹ hơn!");
                 return;
             }
             closeModal();
