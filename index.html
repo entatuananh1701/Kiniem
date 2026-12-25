@@ -24,7 +24,26 @@
             --font-title: 'Patrick Hand', cursive;
             --font-body: 'Fredoka', sans-serif;
         }
+        .site-logo-link {
+            display: inline-flex;
+            text-decoration: none;
+            -webkit-tap-highlight-color: transparent;
+        }
 
+        .site-logo-link:hover .site-logo-circle {
+            transform: scale(1.06);
+        }
+
+        .site-logo-circle {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 10px;
+            border: 2px solid #ffffff;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+            transition: transform 0.2s ease;
+        }
         * {
             box-sizing: border-box;
             margin: 0;
@@ -338,7 +357,9 @@
 <body>
 
     <div class="calendar-card">
-        <img src="Logo.JPG?v=5" alt="Logo" class="site-logo-circle">
+                <a href="https://photos.app.goo.gl/QSRPV16fdbdT8JTe7" target="_blank" rel="noopener noreferrer" title="Mở album ảnh kỷ niệm" class="site-logo-link">
+            <img src="Logo.JPG?v=5" alt="Logo" class="site-logo-circle">
+        </a>
 
         <div class="controls">
             <button class="nav-btn" id="prev-btn">❮</button>
