@@ -3,13 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#bfe5f7">
     <title>Lịch Kỷ Niệm Cute</title>
 
     <!-- Logo trang web (tab, màn hình chính, chia sẻ link) -->
-    <link rel="icon" type="image/jpeg" href="Logo.jpg"> 
-    <link rel="shortcut icon" type="image/jpeg" href="Logo.jpg">
-    <link rel="apple-touch-icon" href="Logo.jpg">
-    <meta property="og:image" content="https://entatuananh1701.github.io/Logo.jpg">
+    <link rel="icon" type="image/jpeg" href="Logo.JPG?v=4">
+    <link rel="shortcut icon" type="image/jpeg" href="Logo.JPG?v=4">
+    <link rel="apple-touch-icon" sizes="180x180" href="Logo.JPG?v=4">
+    <link id="inline-manifest" rel="manifest" href="manifest.webmanifest">
+    <meta property="og:image" content="https://entatuananh1701.github.io/Logo.JPG?v=4">
 
     <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&family=Patrick+Hand&display=swap" rel="stylesheet">
     <style>
@@ -335,7 +337,7 @@
 <body>
 
     <div class="calendar-card">
-        <img src="logo.jpg" alt="Logo" class="site-logo-circle">
+        <img src="Logo.JPG?v=4" alt="Logo" class="site-logo-circle">
 
         <div class="controls">
             <button class="nav-btn" id="prev-btn">❮</button>
@@ -389,6 +391,28 @@
     <script>
         const MIN_YEAR = 1960;
         const MAX_YEAR = 2100;
+
+        // Fallback manifest nếu chưa tải riêng file manifest.webmanifest lên repo
+        (function setupInlineManifest() {
+            const linkEl = document.getElementById("inline-manifest");
+            if (!linkEl || !window.Blob || !URL.createObjectURL) return;
+            const baseUrl = new URL("./", window.location.href).href;
+            const iconUrl = new URL("Logo.JPG?v=4", window.location.href).href;
+            const manifest = {
+                name: "Lịch Kỷ Niệm Cute",
+                short_name: "Lịch Kỷ Niệm",
+                start_url: baseUrl,
+                display: "standalone",
+                background_color: "#f7f5f0",
+                theme_color: "#bfe5f7",
+                icons: [
+                    { src: iconUrl, sizes: "192x192", type: "image/jpeg" },
+                    { src: iconUrl, sizes: "512x512", type: "image/jpeg" }
+                ]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+            linkEl.href = URL.createObjectURL(blob);
+        })();
 
         const monthNames = [
             "JANUARY", "FEBRUARY", "MARCH", "APRIL", "MAY", "JUNE",
